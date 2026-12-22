@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Article.astro';
+const frontmatter={title:'Business software cost calculators',description:'Estimate CRM ownership, chatbot running costs and website budgets with transparent, adjustable assumptions.'};
+---
+<Layout frontmatter={frontmatter}>
+<section class="tool" id="crm"><h2>CRM total cost calculator</h2><form id="crm-form">
+<label>Users <input name="users" type="number" min="1" value="15" /></label>
+<label>Monthly subscription per user ($) <input name="subscription" type="number" min="0" step="0.01" value="35" /></label>
+<label>Custom development ($) <input name="build" type="number" min="0" value="8000" /></label>
+<label>Monthly custom maintenance ($) <input name="maintenance" type="number" min="0" value="150" /></label>
+<label>Years <input name="years" type="number" min="1" max="20" value="3" /></label></form>
+<p class="result" id="crm-result" aria-live="polite"></p><p class="note">Assumes constant pricing and excludes taxes, migration, training and upgrades. <a href="/articles/custom-crm-vs-off-the-shelf-crm/">Read the guide.</a></p></section>
+<section class="tool" id="chatbot"><h2>AI chatbot operating cost calculator</h2><form id="chatbot-form">
+<label>Monthly conversations <input name="conversations" type="number" min="0" value="5000"/></label>
+<label>Input tokens per conversation <input name="input" type="number" min="0" value="2000"/></label>
+<label>Output tokens per conversation <input name="output" type="number" min="0" value="500"/></label>
+<label>Input price per million ($) <input name="inputRate" type="number" min="0" step="0.01" value="0.50"/></label>
+<label>Output price per million ($) <input name="outputRate" type="number" min="0" step="0.01" value="2"/></label>
+<label>Monthly hosting ($) <input name="hosting" type="number" min="0" value="25"/></label>
+<label>Monthly maintenance ($) <input name="maintenance" type="number" min="0" value="100"/></label></form>
+<p class="result" id="chatbot-result" aria-live="polite"></p><p class="note">Default token rates are hypothetical, not vendor prices. Excludes development and taxes. <a href="/articles/ai-chatbot-development-cost/">Read the guide.</a></p></section>
+<section class="tool" id="website"><h2>Website cost estimator</h2><form id="website-form">
+<label>Currency <select name="currency"><option value="USD">USD</option><option value="GBP">GBP</option></select></label>
+<label>Pages <input name="pages" type="number" min="1" max="100" value="5"/></label>
+<label>Design <select name="design"><option value="0">Standard</option><option value="700">Premium</option><option value="1500">Advanced custom</option></select></label>
+<label><input type="checkbox" name="booking" value="600"/> Online booking</label><label><input type="checkbox" name="shop" value="1200"/> Ecommerce</label>
+<label><input type="checkbox" name="accounts" value="700"/> Customer accounts</label><label><input type="checkbox" name="chatbot" value="450"/> AI chatbot</label>
+<label><input type="checkbox" name="cms" value="400"/> CMS dashboard</label><label><input type="checkbox" name="maintenance" checked/> Professional maintenance</label></form>
+<p class="result" id="website-result" aria-live="polite"></p><p class="note">Hypothetical planning model, not a quotation. The GBP option applies an illustrative 0.8 regional factor, not a live exchange rate. <a href="/articles/small-business-website-cost/">Read the guide.</a></p></section>
+</Layout>
+<script>
+function setup(id,calc){const form=document.getElementById(id+'-form');const result=document.getElementById(id+'-result');if(!(form instanceof HTMLFormElement)||!result)return;const update=()=>{const d=new FormData(form);const n=(key)=>Math.max(0,Number(d.get(key))||0);result.textContent=calc(d,n);};form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',e=>e.preventDefault());update();}
+const usd=(n)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+setup('crm',(d,n)=>{const monthly=n('users')*n('subscription');const a=monthly*n('years')*12;const b=n('build')+n('maintenance')*n('years')*12;const diff=monthly-n('maintenance');return 'Subscription: '+usd(a)+' · Custom: '+usd(b)+' · '+(diff>0?'Break-even: '+(n('build')/diff).toFixed(1)+' months':'No recurring-cost break-even under these assumptions.');});
+setup('chatbot',(d,n)=>{const api=n('conversations')*(n('input')*n('inputRate')+n('output')*n('outputRate'))/1e6;const total=api+n('hosting')+n('maintenance');return 'Monthly: '+usd(total)+' · Model usage: '+usd(api)+' · Annual: '+usd(total*12);});
+setup('website',(d,n)=>{const currency=String(d.get('currency'))==='GBP'?'GBP':'USD';const f=currency==='GBP'?.8:1;const money=(v)=>new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:0}).format(v*f);const base=300+Math.max(1,n('pages'))*100+n('design')+['booking','shop','accounts','chatbot','cms'].reduce((s,k)=>s+n(k),0);const annual=d.has('maintenance')?360:60;return 'Development: '+money(base*.8)+' – '+money(base*1.2)+' · Annual operating cost: '+money(annual)+' · First-year midpoint: '+money(base+annual);});
+</script>

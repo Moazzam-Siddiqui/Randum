@@ -1,3 +1,3 @@
-# Randum
+# Biloog (Randum)
 
-Astro static technology blog. Run npm install and npm run build. Import this repository in Netlify; netlify.toml sets build options. Add Markdown articles in src/pages/articles/ with title, description, date and category frontmatter. Configure the production URL, verify sitemap and RSS, and update privacy disclosures before adding analytics or advertising. Automated article delivery is not connected yet.
+Astro static technology blog deployed on https://biloog.netlify.app/. Run `npm install` and `npm run build`. Netlify builds from `main` using `netlify.toml`. Add articles as Markdown in `src/pages/articles/` with the shared article layout, title, description, date, category and keywords. Internal links should use the published paths. Verify official provider links and label estimates; never imply hands-on testing without evidence. Three calculators are available at `/tools/`. Review privacy disclosures before enabling monetization.
