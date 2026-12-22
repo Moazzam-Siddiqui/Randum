@@ -5,6 +5,9 @@ description: "Understand chatbot setup, subscription costs, AI usage, hosting, s
 date: "2026-12-22"
 category: "AI Tools & Automation"
 keywords: ["AI chatbot cost for small business","custom AI chatbot pricing","website chatbot development cost","chatbot monthly costs"]
+image: "/images/ai-chatbot-development-cost.webp"
+imageCredit: "Illustrative image · generated for Biloog"
+imageAlt: "Laptop showing a conversational assistant with chat bubbles"
 ---
 
 An AI chatbot can help small businesses handle routine customer questions, capture sales enquiries and assist customers outside normal working hours. Selecting one involves more than finding an affordable subscription. Businesses must consider implementation, integrations, reliability and ongoing maintenance.

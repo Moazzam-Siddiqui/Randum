@@ -5,6 +5,9 @@ description: "Estimate business automation costs, including implementation, AI u
 date: "2026-12-22"
 category: "Business Automation"
 keywords: ["AI automation cost for small business","AI automation pricing","business automation cost","AI automation ROI"]
+image: "/images/ai-automation-cost-small-business.webp"
+imageCredit: "Illustrative image · generated for Biloog"
+imageAlt: "Small business owner working on a laptop with automation software"
 ---
 
 Artificial intelligence is no longer exclusively a technology for large corporations. Small businesses can use AI to respond to customers, manage appointments, process documents and automate repetitive administrative work. But the first question is often how much the investment will cost.

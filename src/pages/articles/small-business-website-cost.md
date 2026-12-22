@@ -5,6 +5,9 @@ description: "Plan a website budget covering design, hosting, booking, ecommerce
 date: "2026-12-22"
 category: "Website Development"
 keywords: ["small business website cost","website development cost USA","small business website cost UK","custom website pricing"]
+image: "/images/small-business-website-cost.webp"
+imageCredit: "Illustrative image · generated for Biloog"
+imageAlt: "Business website displayed on a laptop and smartphone"
 ---
 
 A professional website can help a business explain services, attract enquiries and accept bookings or online payments. Yet quotations can vary considerably, even for projects that appear similar. Functionality, design, content preparation, integrations and support all affect the final cost.
