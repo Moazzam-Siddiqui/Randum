@@ -1,6 +1,165 @@
 ---
-const posts = Object.values(import.meta.glob('./articles/*.md',{eager:true})).sort((a,b)=>String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+const posts = Object.values(import.meta.glob('./articles/*.md',{eager:true})).sort((a,b)=>String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)) || String(a.frontmatter.title).localeCompare(String(b.frontmatter.title)));
+const featured = posts[0];
+const categories = [...new Set(posts.map(p=>p.frontmatter.category).filter(Boolean))].sort();
+const fmt = (date) => new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(date));
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Biloog — Technology that works</title><meta name="description" content="Practical guides to AI, software and business automation."/><link rel="canonical" href="https://biloog.netlify.app/"/><link rel="alternate" type="application/rss+xml" href="/rss.xml"/></head><body><header><a href="/">BILOOG.</a><nav><a href="/tools/">Calculators</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav></header><main><small>THE PRACTICAL TECHNOLOGY JOURNAL</small><h1>Technology that<br/>works for you.</h1><p class="intro">Independent guides to AI, software and business automation.</p><section><h2>Latest articles</h2>{posts.length ? <div class="articles">{posts.map((p,i)=><article>{p.frontmatter.image && <a class="cover" href={p.url} aria-label={p.frontmatter.title}><img src={p.frontmatter.image} alt={p.frontmatter.imageAlt || ''} width="768" height="432" loading={i<2?'eager':'lazy'} decoding="async"/></a>}<div class="details"><small>{p.frontmatter.category} · {p.frontmatter.date}</small><h3><a href={p.url}>{p.frontmatter.title}</a></h3><p>{p.frontmatter.description}</p></div></article>)}</div>:<p>Our first guides are coming soon.</p>}</section></main><footer>© {new Date().getFullYear()} Biloog · <a href="/privacy">Privacy</a></footer></body></html>
-<style is:global>*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#17251f;font:17px/1.65 system-ui,sans-serif}header,main,footer{max-width:1100px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #cbd4c9}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem}a{color:inherit;text-underline-offset:3px}header>a{font-weight:900;text-decoration:none}h1{font-size:clamp(3rem,8vw,6rem);line-height:1;letter-spacing:-.06em;margin:40px 0 20px}.intro{font-size:clamp(1rem,2.3vw,1.25rem);max-width:40rem;color:#526957}small{font-size:.74rem;letter-spacing:.06em;color:#526957;font-weight:650}section{margin-top:60px}h2{border-bottom:1px solid #cbd4c9;padding-bottom:12px;margin-bottom:22px}.articles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px}article{display:flex;flex-direction:column;min-width:0;gap:12px;padding-bottom:22px;border-bottom:1px solid #cbd4c9}.cover{display:block;overflow:hidden;border-radius:9px;background:#dbe2d9;aspect-ratio:16/9}.cover img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}.cover:hover img{transform:scale(1.025)}h3{font-size:1.3rem;line-height:1.25;margin:8px 0;letter-spacing:-.015em}h3 a{text-decoration:none}h3 a:hover{text-decoration:underline}article p{font-size:.95rem;line-height:1.55;margin:8px 0;color:#526957}footer{border-top:1px solid #cbd4c9;margin-top:28px}@media(max-width:820px){.articles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){header,main,footer{padding:16px}nav{gap:10px;font-size:.8rem}section{margin-top:42px}.articles{grid-template-columns:1fr;gap:24px}h3{font-size:1.4rem}}</style>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Biloog — Technology that works</title><meta name="description" content="Practical guides to AI, software and business automation."/>
+  <link rel="canonical" href="https://biloog.netlify.app/"/><link rel="alternate" type="application/rss+xml" title="Biloog RSS" href="/rss.xml"/>
+  <meta property="og:title" content="Biloog — Technology that works"/><meta property="og:description" content="Practical guides to AI, software and business automation."/><meta property="og:type" content="website"/><meta property="og:url" content="https://biloog.netlify.app/"/>
+  {featured?.frontmatter.image && <meta property="og:image" content={new URL(featured.frontmatter.image, 'https://biloog.netlify.app').href}/>}
+  <meta name="theme-color" content="#f8f8f3"/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+</head>
+<body>
+<SiteHeader/>
+<main id="main" class="shell">
+  <section class="intro" aria-labelledby="home-title">
+    <h1 id="home-title">Technology that<br class="desktop-break"/> works for <em>you.</em></h1>
+    <div class="intro-side">
+      <p>Practical, independent guides to AI, software and business automation.</p>
+      <a class="arrow-link" href="#guides">Explore the guides <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  {featured && <section class="featured" aria-labelledby="featured-title">
+    <a class="feature-image" href={featured.url} aria-label={featured.frontmatter.title}>
+      <img src={featured.frontmatter.image} alt={featured.frontmatter.imageAlt || ''} width="768" height="432" loading="eager" fetchpriority="high" decoding="async"/>
+    </a>
+    <div class="feature-body">
+      <div class="feature-label">Latest story</div>
+      <div class="meta"><span>{featured.frontmatter.category}</span><span class="dot" aria-hidden="true"></span><time datetime={featured.frontmatter.date}>{fmt(featured.frontmatter.date)}</time></div>
+      <h2 id="featured-title"><a href={featured.url}>{featured.frontmatter.title}</a></h2>
+      <p>{featured.frontmatter.description}</p>
+      <a class="feature-link" href={featured.url}>Read article <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>}
+  <section id="guides" class="archive" aria-labelledby="guides-title">
+    <div class="section-heading">
+      <h2 id="guides-title">Explore the journal</h2>
+      <div class="search" id="search-controls" hidden>
+        <label for="guide-search" class="sr-only">Search articles</label>
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="guide-search" type="search" placeholder="Search articles" autocomplete="off"/>
+      </div>
+    </div>
+    <div class="filter-bar" id="filter-bar" hidden>
+      <div class="filters" aria-label="Filter by topic">
+        <button type="button" data-category="" aria-pressed="true">All articles</button>
+        {categories.map(category=><button type="button" data-category={category} aria-pressed="false">{category}</button>)}
+      </div>
+      <p id="results-count" class="results-count" aria-live="polite">{posts.length} articles</p>
+    </div>
+    <div class="article-grid" id="article-grid">
+      {posts.map((p,i)=><article class="article-card" data-category={p.frontmatter.category || ''} data-search={[p.frontmatter.title,p.frontmatter.description,p.frontmatter.category,...(p.frontmatter.keywords || [])].join(' ').toLowerCase()}>
+        {p.frontmatter.image && <a class="article-image" href={p.url} aria-label={p.frontmatter.title}><img src={p.frontmatter.image} alt={p.frontmatter.imageAlt || ''} width="768" height="432" loading={i<2?'eager':'lazy'} decoding="async"/></a>}
+        <div class="article-details">
+          <div class="meta"><span class="category">{p.frontmatter.category}</span><span class="dot" aria-hidden="true"></span><time datetime={p.frontmatter.date}>{fmt(p.frontmatter.date)}</time></div>
+          <h3><a href={p.url}>{p.frontmatter.title}</a></h3>
+          <p>{p.frontmatter.description}</p>
+          <a class="arrow-link card-link" href={p.url} aria-label={'Read '+p.frontmatter.title}>Read guide <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </article>)}
+    </div>
+    <div class="empty" id="empty-state" hidden><h3>No matching articles</h3><p>Try another search or choose a different topic.</p><button id="reset-filters" type="button">Show all articles</button></div>
+  </section>
+  <section class="tools-panel" aria-labelledby="tools-title">
+    <div class="tools-intro"><h2 id="tools-title">Plan your next project.</h2><p>Calculate the cost of software and compare your options before you invest.</p></div>
+    <div class="tools-list">
+      <a href="/tools/#crm"><span>CRM ownership cost</span><span aria-hidden="true">↗</span></a>
+      <a href="/tools/#chatbot"><span>AI chatbot operating cost</span><span aria-hidden="true">↗</span></a>
+      <a href="/tools/#website"><span>Website cost estimator</span><span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</main>
+<SiteFooter/>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#guide-search');
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category][aria-pressed]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
+  const count = document.querySelector('#results-count');
+  const empty = document.querySelector<HTMLElement>('#empty-state');
+  let category = '';
+  const render = () => {
+    const terms = (search?.value || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    cards.forEach(card => {
+      const match = (!category || card.dataset.category === category) && terms.every(term => (card.dataset.search || '').includes(term));
+      card.hidden = !match;
+      if (match) visible++;
+    });
+    buttons.forEach(button => button.setAttribute('aria-pressed', String((button.dataset.category || '') === category)));
+    if(count) count.textContent = visible + (visible === 1 ? ' article' : ' articles');
+    if(empty) empty.hidden = visible !== 0;
+  };
+  document.querySelector<HTMLElement>('#search-controls')?.removeAttribute('hidden');
+  document.querySelector<HTMLElement>('#filter-bar')?.removeAttribute('hidden');
+  buttons.forEach(button => button.addEventListener('click', () => {category = button.dataset.category || ''; render();}));
+  search?.addEventListener('input', render);
+  document.querySelector('#reset-filters')?.addEventListener('click', () => {category = ''; if(search) {search.value = ''; search.focus();} render();});
+  const requested = new URLSearchParams(location.search).get('topic');
+  if(requested && buttons.some(button => button.dataset.category === requested)) {category = requested; render();}
+</script>
+<style>
+  .intro { display:grid; grid-template-columns:1.7fr .85fr; gap:40px; align-items:end; padding-block:clamp(48px,7vw,88px) 42px; border-bottom:1px solid var(--line) }
+  .intro h1 { font: 400 clamp(3.5rem,6.65vw,6.3rem)/.99 var(--serif); letter-spacing:-.065em; max-width: 900px }
+  .intro h1 em { color:var(--accent); font-weight:400 }
+  .intro-side { padding-bottom:5px; max-width:350px; justify-self:end }
+  .intro-side p { color:var(--muted); font-size:clamp(1rem,1.5vw,1.2rem); line-height:1.6; margin-bottom:20px }
+  .featured { display:grid; grid-template-columns:1.2fr 1fr; margin-top:30px; background:var(--dark); color:var(--paper); border-radius:5px; overflow:hidden; min-height:370px }
+  .feature-image { display:block; overflow:hidden; background:#314e40; min-height:300px }
+  .feature-image img { width:100%; height:100%; object-fit:cover; transition:transform .3s ease }
+  .feature-image:hover img { transform:scale(1.025) }
+  .feature-body { padding:clamp(28px,4vw,54px); display:flex; flex-direction:column; align-items:flex-start; justify-content:center }
+  .feature-label { color:#c9e4b1; font-size:.76rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; margin-bottom:26px }
+  .feature-body .meta { color:#cad8c9; margin-bottom:11px; font-size:.67rem }
+  .feature-body h2 { font:400 clamp(2rem,3.1vw,3.2rem)/1.08 var(--serif); letter-spacing:-.035em; margin-bottom:16px }
+  .feature-body h2 a, .article-card h3 a { text-decoration:none }
+  .feature-body h2 a:hover, .article-card h3 a:hover { text-decoration:underline }
+  .feature-body p { color:#d4e0d2; font-size:.98rem; max-width:43ch }
+  .feature-link { margin-top:28px; background:#e4edcd; border:1px solid #e4edcd; color:#183b2a; font-size:.9rem; padding:10px 14px; font-weight:750; border-radius:3px; display:inline-flex; align-items:center; gap:20px; text-decoration:none }
+  .feature-link:hover { background:#f3f7e7 }
+  .archive { margin-top:74px }
+  .section-heading { display:flex; justify-content:space-between; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line) }
+  .section-heading h2,.tools-intro h2 { font:400 clamp(2rem,3.4vw,3.3rem)/1.1 var(--serif); letter-spacing:-.045em }
+  .search { position:relative; min-width:230px }
+  .search input { width:100%; padding:11px 12px 11px 40px; background:#fff; border:1px solid #bcc9bc; color:var(--ink); border-radius:4px; font-size:.9rem }
+  .search-icon { position:absolute; left:15px; top:15px; width:13px; height:13px; border:1.6px solid var(--muted); border-radius:50%; pointer-events:none }
+  .search-icon::after { content:""; width:6px; height:1.6px; background:var(--muted); position:absolute; transform:rotate(45deg); top:11px; left:9px }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+  .filter-bar { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-block:16px 32px }
+  .filters { display:flex; flex-wrap:wrap; gap:7px }
+  .filters button { border:1px solid transparent; background:transparent; color:var(--muted); padding:8px 12px; border-radius:3px; font-size:.83rem; font-weight:650 }
+  .filters button:hover { border-color:var(--line) }
+  .filters button[aria-pressed=true] { background:var(--accent); color:white; border-color:var(--accent) }
+  .results-count { font-size:.82rem; color:var(--muted); white-space:nowrap }
+  .article-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:40px 26px }
+  .article-card { min-width:0; display:flex; flex-direction:column; border-bottom:1px solid var(--line); padding-bottom:24px }
+  .article-image { display:block; overflow:hidden; border-radius:4px; background:var(--accent-light); aspect-ratio:16/9 }
+  .article-image img { width:100%; height:100%; object-fit:cover; transition:transform .25s ease }
+  .article-image:hover img { transform:scale(1.035) }
+  .article-details { flex:1; display:flex; flex-direction:column; align-items:flex-start; padding-top:19px }
+  .article-card h3 { font:400 clamp(1.4rem,2vw,1.85rem)/1.18 var(--serif); letter-spacing:-.025em; margin:9px 0 10px }
+  .article-card p { font-size:.91rem; color:var(--muted); line-height:1.65; margin-bottom:18px }
+  .card-link { margin-top:auto }
+  .empty { background:var(--accent-light); padding:40px; text-align:center }
+  .empty p { margin:8px 0 18px; color:var(--muted) }
+  .empty button { border:0; color:white; background:var(--accent); padding:10px 16px; border-radius:3px }
+  .tools-panel { display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(25px,6vw,85px); background:var(--accent-light); margin-top:72px; padding:clamp(25px,5vw,55px); border:1px solid var(--line); border-radius:5px }
+  .tools-intro p { color:var(--muted); margin-top:14px; max-width:40ch }
+  .tools-list { display:flex; flex-direction:column; gap:0 }
+  .tools-list a { display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid #b8c6b6; font-size:.95rem; font-weight:650; text-decoration:none; gap:15px }
+  .tools-list a:first-child { border-top:1px solid #b8c6b6 }
+  .tools-list a:hover { color:var(--accent); text-decoration:underline }
+  @media(max-width:900px) { .article-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .intro { grid-template-columns:1.5fr 1fr; gap:26px } .featured { grid-template-columns:1fr 1fr } }
+  @media(max-width:650px) { .intro { grid-template-columns:1fr; gap:20px; padding-block:42px 26px } .intro h1 { font-size:clamp(3.1rem,12vw,4.9rem) } .desktop-break { display:none } .intro-side { justify-self:start; max-width:unset } .intro-side p { margin-bottom:10px; max-width:40ch } .featured { grid-template-columns:1fr; min-height:0; margin-top:20px } .feature-image { min-height:0; aspect-ratio:16/9 } .feature-body { padding:26px } .feature-label { margin-bottom:15px } .feature-link { margin-top:20px } .archive { margin-top:48px } .section-heading { align-items:stretch; flex-direction:column; gap:14px } .search { min-width:0 } .filter-bar { align-items:flex-start; flex-direction:column; margin-block:12px 25px; gap:9px } .filters { gap:4px } .filters button { padding:7px 10px } .article-grid { gap:30px 18px } .tools-panel { grid-template-columns:1fr; margin-top:45px } }
+  @media(max-width:475px) { .article-grid { grid-template-columns:1fr } .article-card h3 { font-size:1.7rem } .article-card p { font-size:.96rem } }
+</style>
+</body>
+</html>

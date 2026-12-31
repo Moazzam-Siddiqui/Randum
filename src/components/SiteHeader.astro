@@ -1,0 +1,15 @@
+---
+const path = Astro.url.pathname;
+const home = path === '/';
+---
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <a class="wordmark" href="/" aria-label="Biloog home">biloog<span>.</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/#guides" aria-current={home ? 'page' : undefined}>Articles</a>
+      <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+      <a class="nav-tools" href="/tools/" aria-current={path.startsWith('/tools') ? 'page' : undefined}>Calculators <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>

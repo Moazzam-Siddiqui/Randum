@@ -1,16 +1,128 @@
 ---
-const { frontmatter = {} } = Astro.props;
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+const { frontmatter = {}, headings = [] } = Astro.props;
 const title=frontmatter.title || 'Biloog';
 const description=frontmatter.description || 'Practical technology guides and business software advice.';
 const canonical=new URL(Astro.url.pathname, Astro.site || 'https://biloog.netlify.app');
 const isArticle=Astro.url.pathname.startsWith('/articles/');
+const isTools=Astro.url.pathname.startsWith('/tools');
 const cover=frontmatter.image ? new URL(frontmatter.image, Astro.site || 'https://biloog.netlify.app').href : undefined;
 const data={ ...(cover ? {image:[cover]} : {}), '@context':'https://schema.org','@type':'Article',headline:title,description,datePublished:frontmatter.date,mainEntityOfPage:canonical.href,publisher:{'@type':'Organization',name:'Biloog'},author:{'@type':'Organization',name:'Biloog'} };
+const toc = headings.filter(h=>h.depth===2);
+const date = frontmatter.date ? new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(frontmatter.date)) : '';
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title} | Biloog</title><meta name="description" content={description}/><link rel="canonical" href={canonical.href}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical.href}/>{cover && <meta property="og:image" content={cover}/>} {cover && <meta property="og:image:alt" content={frontmatter.imageAlt || title}/>} {cover && <meta name="twitter:card" content="summary_large_image"/>}<meta property="og:type" content={isArticle?'article':'website'}/><link rel="alternate" type="application/rss+xml" href="/rss.xml"/>{isArticle && <script type="application/ld+json" set:html={JSON.stringify(data)} />}</head>
-<body><header><a class="brand" href="/">BILOOG.</a><nav><a href="/tools/">Calculators</a><a href="/about/">About</a></nav></header><main><a href="/" class="back">← All guides</a><article>{frontmatter.category && <p class="eyebrow">{frontmatter.category} · {frontmatter.date}</p>}<h1>{title}</h1><p class="description">{description}</p>{isArticle && frontmatter.image && <figure class="article-cover"><img src={frontmatter.image} alt={frontmatter.imageAlt || ''} width="768" height="432" loading="eager" decoding="async"/>{frontmatter.imageCredit && <figcaption>{frontmatter.imageCredit}</figcaption>}</figure>}<slot/></article></main><footer>© {new Date().getFullYear()} Biloog · <a href="/privacy/">Privacy</a></footer></body></html>
-<style is:global>
-:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#17251f;font:17px/1.75 system-ui,sans-serif}header,footer{max-width:1000px;margin:0 auto;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #cbd4c9}nav{display:flex;gap:18px}a{color:#254e3e;text-underline-offset:3px}.brand{font-weight:900;text-decoration:none;letter-spacing:-.05em}.back{font-size:14px}main{max-width:860px;padding:32px 24px 60px;margin:auto}article{margin-top:30px}.eyebrow{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#526957}h1{font-size:clamp(2.1rem,5.5vw,3.7rem);line-height:1.08;letter-spacing:-.045em;margin:.3em 0 .5em}.description{font-size:1.2rem;color:#526957;border-bottom:1px solid #cbd4c9;padding-bottom:25px}h2{font-size:1.7rem;line-height:1.25;margin:2em 0 .5em}h3{font-size:1.25rem}table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;font-size:.95rem;margin:24px 0}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #cbd4c9;vertical-align:top}th{background:#e4eae1}footer{border-top:1px solid #cbd4c9;border-bottom:0;justify-content:flex-start}.tool{background:#fff;border:1px solid #cbd4c9;border-radius:12px;padding:22px;margin:24px 0}.tool h2{margin-top:0}.tool form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.tool label{font-size:14px;display:flex;flex-direction:column;gap:5px}.tool input:not([type=checkbox]),.tool select{font:inherit;width:100%;padding:8px;border:1px solid #b9c8bc;border-radius:6px;background:white;color:#17251f}.tool label:has(input[type=checkbox]){flex-direction:row;align-items:center}.result{margin-top:18px;background:#e4eae1;padding:14px;border-radius:6px;font-weight:650}.note{font-size:.85rem;color:#526957}@media(max-width:520px){header,main,footer{padding-left:16px;padding-right:16px}}
-.article-cover{margin:24px 0 32px}.article-cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;height:auto;border-radius:12px}.article-cover figcaption{font-size:.75rem;color:#526957;margin-top:7px}
-</style>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{title} | Biloog</title><meta name="description" content={description}/><link rel="canonical" href={canonical.href}/>
+  <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical.href}/>
+  {cover && <meta property="og:image" content={cover}/>} {cover && <meta property="og:image:alt" content={frontmatter.imageAlt || title}/>} {cover && <meta name="twitter:card" content="summary_large_image"/>}
+  <meta property="og:type" content={isArticle?'article':'website'}/><link rel="alternate" type="application/rss+xml" title="Biloog RSS" href="/rss.xml"/>
+  <meta name="theme-color" content="#f8f8f3"/><link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  {isArticle && <script type="application/ld+json" set:html={JSON.stringify(data)} />}
+</head>
+<body>
+  <SiteHeader/>
+  {isArticle && <div class="reading-progress" aria-hidden="true"><div id="reading-progress-bar"></div></div>}
+  <main id="main" class:list={['shell', 'article-shell', { 'tools-shell':isTools, 'static-shell':!isArticle&&!isTools }]}>
+    <a href="/#guides" class="back-link"><span aria-hidden="true">←</span> All articles</a>
+    <article>
+      <header class="story-header">
+        {frontmatter.category && <div class="meta"><a class="category" href={'/?topic='+encodeURIComponent(frontmatter.category)+'#guides'}>{frontmatter.category}</a>{date && <><span class="dot" aria-hidden="true"></span><time datetime={frontmatter.date}>{date}</time></>}</div>}
+        <h1>{title}</h1>
+        <p class="description">{description}</p>
+      </header>
+      {isArticle && frontmatter.image && <figure class="article-cover"><img src={frontmatter.image} alt={frontmatter.imageAlt || ''} width="768" height="432" loading="eager" fetchpriority="high" decoding="async"/>{frontmatter.imageCredit && <figcaption>{frontmatter.imageCredit}</figcaption>}</figure>}
+      {isTools && <nav class="tools-nav" aria-label="Jump to calculator"><a href="#crm">CRM cost</a><a href="#chatbot">AI chatbot cost</a><a href="#website">Website budget</a></nav>}
+      <div class:list={['story-layout', {'has-toc':isArticle&&toc.length>1}]}>
+        {isArticle && toc.length>1 && <aside class="toc"><nav aria-label="Article contents"><h2>In this article</h2><ul>{toc.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ul></nav></aside>}
+        <div class="prose"><slot/></div>
+      </div>
+      {isArticle && <div class="article-end"><div><h2>Keep exploring.</h2><p>Find more practical guides and cost calculators.</p></div><a class="arrow-link" href="/#guides">All articles <span class="arrow" aria-hidden="true">→</span></a></div>}
+    </article>
+  </main>
+  <SiteFooter/>
+  <script>
+    const bar = document.querySelector<HTMLElement>('#reading-progress-bar');
+    if(bar) {
+      const update = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = (max > 0 ? Math.min(100, Math.max(0, window.scrollY/max*100)) : 0) + '%';
+      };
+      window.addEventListener('scroll',update,{passive:true});
+      window.addEventListener('resize',update);
+      update();
+    }
+  </script>
+  <style is:global>
+    .article-shell { max-width:1200px; padding-top:30px; padding-bottom:10px }
+    .back-link { display:inline-flex; gap:9px; align-items:center; color:var(--accent); font-size:.87rem; font-weight:650; text-decoration:none; margin-bottom:35px }
+    .back-link:hover { text-decoration:underline }
+    .story-header { max-width:900px; margin-inline:auto; padding-bottom:30px }
+    .story-header .meta { margin-bottom:16px }
+    .story-header .meta a { text-decoration:none }
+    .story-header .meta a:hover { text-decoration:underline }
+    .story-header h1 { font:400 clamp(2.6rem,5.7vw,5rem)/1.04 var(--serif); letter-spacing:-.055em; text-wrap:balance; margin-bottom:20px }
+    .description { color:var(--muted); font-size:clamp(1.05rem,1.8vw,1.28rem); line-height:1.65; max-width:74ch }
+    .article-cover { max-width:100%; margin:0 auto 46px }
+    .article-cover img { width:100%; height:auto; aspect-ratio: 2.15 / 1; object-fit:cover; border-radius:5px; object-position:center }
+    .article-cover figcaption { font-size:.75rem; color:var(--muted); margin-top:8px }
+    .story-layout { max-width:760px; margin-inline:auto }
+    .story-layout.has-toc { display:grid; grid-template-columns:minmax(180px,240px) minmax(0,760px); gap:clamp(28px,5vw,70px); max-width:none; justify-content:center; align-items:start }
+    .toc { position:sticky; top:28px; border-top:2px solid var(--ink); padding-top:13px; max-height:calc(100vh - 60px); overflow:auto }
+    .toc h2 { font-size:.86rem; letter-spacing:.01em; margin:0 0 13px }
+    .toc ul { list-style:none; padding:0; margin:0 }
+    .toc li { margin:0; border-bottom:1px solid var(--line) }
+    .toc li a { display:block; font-size:.82rem; color:var(--muted); text-decoration:none; line-height:1.45; padding:9px 0 }
+    .toc li a:hover { color:var(--accent); text-decoration:underline }
+    .prose { min-width:0; color:#293d32; font-size:1.06rem; line-height:1.82; overflow-wrap:break-word }
+    .prose > p { margin:0 0 1.35em }
+    .prose h2,.prose h3,.prose h4 { color:var(--ink); font-family:var(--serif); font-weight:400; letter-spacing:-.025em; line-height:1.2; scroll-margin-top:20px }
+    .prose h2 { font-size:clamp(1.7rem,3vw,2.35rem); margin:1.65em 0 .55em }
+    .prose h3 { font-size:1.45rem; margin:1.4em 0 .5em }
+    .prose h4 { font-size:1.25rem; margin:1.25em 0 .4em }
+    .prose > :first-child { margin-top:0 }
+    .prose a { color:var(--accent); text-decoration-thickness:1px }
+    .prose a:hover { text-decoration-thickness:2px }
+    .prose ul,.prose ol { padding-left:1.45em; margin:0 0 1.35em }
+    .prose li { padding-left:.12em; margin:.35em 0 }
+    .prose strong { color:var(--ink) }
+    .prose blockquote { background:var(--accent-light); border-left:3px solid var(--accent); padding:18px 22px; margin:24px 0 }
+    .prose blockquote p:last-child { margin-bottom:0 }
+    .prose table { border-collapse:collapse; display:block; overflow-x:auto; max-width:100%; font-size:.91rem; line-height:1.55; margin:26px 0; border-top:1px solid var(--line) }
+    .prose th,.prose td { text-align:left; padding:13px 14px; border-bottom:1px solid var(--line); vertical-align:top }
+    .prose th { background:var(--accent-light); color:var(--ink) }
+    .prose td { background:#ffffff60 }
+    .prose pre { overflow-x:auto; padding:16px; border-radius:4px }
+    .prose code { font-size:.91em }
+    .prose hr { border:0; border-top:1px solid var(--line); margin:32px 0 }
+    .reading-progress { height:3px; position:fixed; top:0; left:0; right:0; z-index:5; pointer-events:none }
+    #reading-progress-bar { height:100%; width:0; background:var(--accent) }
+    .article-end { max-width:1000px; margin:48px auto 0; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:26px; border-top:1px solid var(--line); background:var(--accent-light) }
+    .article-end h2 { font:400 1.9rem/1.2 var(--serif); letter-spacing:-.03em }
+    .article-end p { color:var(--muted); font-size:.92rem; margin-top:5px }
+    .static-shell { max-width:870px; min-height:55vh }
+    .static-shell .story-header,.tools-shell .story-header { border-bottom:1px solid var(--line); margin-bottom:28px; margin-inline:0 }
+    .tools-shell { max-width:1080px }
+    .tools-shell .story-layout { max-width:none }
+    .tools-shell .story-header h1 { max-width:900px }
+    .tools-nav { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:28px }
+    .tools-nav a { padding:9px 14px; background:var(--accent-light); border:1px solid var(--line); font-weight:650; color:var(--ink); text-decoration:none; font-size:.86rem; border-radius:3px }
+    .tools-nav a:hover { border-color:var(--accent) }
+    .tool { background:var(--white); border:1px solid var(--line); border-radius:5px; padding:clamp(20px,3vw,32px); margin:25px 0 }
+    .tool h2 { margin-top:0; margin-bottom:22px }
+    .tool form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:18px 20px }
+    .tool label { font-size:.84rem; display:flex; flex-direction:column; gap:6px; color:var(--muted); line-height:1.45; font-weight:600 }
+    .tool input:not([type=checkbox]),.tool select { font:inherit; font-size:1rem; width:100%; min-height:45px; padding:9px 11px; border:1px solid #b7c6b7; border-radius:3px; background:var(--paper); color:var(--ink) }
+    .tool input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; flex-shrink:0 }
+    .tool label:has(input[type=checkbox]) { flex-direction:row; align-items:center; gap:8px; min-height:40px }
+    .tool .result { margin:22px 0 10px; background:var(--dark); color:#f4f7ed; padding:20px; border-radius:3px; font-size:1.05rem; font-weight:650; font-variant-numeric:tabular-nums }
+    .tool .note { font-size:.85rem; color:var(--muted); margin-bottom:0 }
+    @media(max-width:800px) { .story-layout.has-toc { grid-template-columns:1fr; gap:28px; max-width:760px } .toc { position:static; max-height:none; padding:14px 18px; background:var(--accent-light); border-top:0; border-left:3px solid var(--accent) } .toc li:last-child { border:0 } .article-cover img { aspect-ratio:16/9 } }
+    @media(max-width:530px) { .article-shell { padding-top:24px } .back-link { margin-bottom:24px } .story-header h1 { font-size:2.65rem } .story-header { padding-bottom:24px } .article-cover { margin-bottom:30px } .prose { font-size:1rem } .article-end { flex-direction:column; align-items:flex-start } }
+  </style>
+</body>
+</html>
